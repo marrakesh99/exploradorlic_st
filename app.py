@@ -1,5 +1,5 @@
 from pathlib import Path
-from st_aggrid import AgGrid, GridOptionsBuilder
+
 
 import numpy as np
 import pandas as pd
@@ -533,59 +533,27 @@ with right:
     if view == "Institución":
         table = build_table_by_institution(filtered).copy()
 
-        gb = GridOptionsBuilder.from_dataframe(table)
-
-        gb.configure_default_column(
-            sortable=True,
-            resizable=True,
-            filter=False,
-        )
-
-        gb.configure_column(
-            COL_INSTITUCION,
-            header_name="INSTITUCIÓN",
-            minWidth=280,
-            wrapText=True,
-            autoHeight=True,
-        )
-
-        for col in ["PI 2020", "PI 2021", "PI 2022", "PI 2023", "PI 2024"]:
-            gb.configure_column(
-                col,
-                type=["numericColumn"],
-                valueFormatter="x.toLocaleString()",
-            )
-
-        gb.configure_selection(
-            selection_mode="single",
-            use_checkbox=False,
-        )
-
-        grid_options = gb.build()
-        grid_options["rowHeight"] = 34
-        grid_options["domLayout"] = "normal"
-
-        grid_response = AgGrid(
+        st.dataframe(
             table,
-            gridOptions=grid_options,
-            theme="streamlit",
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                COL_INSTITUCION: st.column_config.TextColumn("INSTITUCIÓN"),
+                "PI 2020": st.column_config.NumberColumn("PI 2020", format="%,d"),
+                "PI 2021": st.column_config.NumberColumn("PI 2021", format="%,d"),
+                "PI 2022": st.column_config.NumberColumn("PI 2022", format="%,d"),
+                "PI 2023": st.column_config.NumberColumn("PI 2023", format="%,d"),
+                "PI 2024": st.column_config.NumberColumn("PI 2024", format="%,d"),
+            },
             height=500,
-            fit_columns_on_grid_load=True,
-            allow_unsafe_jscode=True,
-            update_on=["selectionChanged"],
         )
-
-        selected_rows = grid_response.get("selected_rows", [])
 
         selected_institution = None
-        if isinstance(selected_rows, list) and len(selected_rows) > 0:
-            selected_institution = selected_rows[0][COL_INSTITUCION]
-        elif hasattr(selected_rows, "empty") and not selected_rows.empty:
-            selected_institution = selected_rows.iloc[0][COL_INSTITUCION]
 
     else:
         selected_institution = None
         table = build_table_by_area(filtered)
+
         st.dataframe(
             table,
             use_container_width=True,
