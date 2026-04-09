@@ -1,0 +1,6 @@
+streamlit==1.33.0
+st-aggrid==0.3.4.post3
+numpy==1.26.4
+pandas==2.2.2
+pydeck==0.8.1b0
+pyarrow==15.0.2
